@@ -92,6 +92,32 @@ export default function UnitPage() {
         <MetricCard label="Weekly Pact" value="Active" detail="roles assigned" />
         <MetricCard label="Verification" value="3" detail="open queue items" />
       </div>
+      <Panel className="mt-5 p-5">
+        <p className="text-[10px] font-semibold uppercase text-amber-500">
+          Weekly Unit Mission
+        </p>
+        <h2 className="mt-2 text-2xl font-semibold uppercase text-stone-100">
+          Mission: Focus Stabilization
+        </h2>
+        <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {[
+            ["Sobhnath objective", "Complete 4 no-phone focus blocks."],
+            ["Aakash objective", "Submit proof for 4 protocol items."],
+            ["Shared objective", "No unlogged zero-days."],
+            [
+              "Reward condition",
+              "Reward Vault unlocks if Unit Compliance >= 75%.",
+            ],
+          ].map(([label, value]) => (
+            <div key={label} className="border border-stone-800 bg-black/30 p-4">
+              <p className="text-[10px] font-semibold uppercase text-stone-500">
+                {label}
+              </p>
+              <p className="mt-2 text-sm leading-6 text-stone-300">{value}</p>
+            </div>
+          ))}
+        </div>
+      </Panel>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         {subjects.map((subject) => (
           <Panel key={subject.id} className="p-5">

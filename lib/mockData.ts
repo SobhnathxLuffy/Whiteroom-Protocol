@@ -34,13 +34,13 @@ export const subjects: Subject[] = [
       true,
     ],
     pillars: [
-      { name: "Retention", score: 81 },
-      { name: "Pattern Recognition", score: 88 },
-      { name: "Focus Control", score: 74 },
-      { name: "Physical Conditioning", score: 66 },
-      { name: "Composure", score: 79 },
-      { name: "Strategic Thinking", score: 91 },
-      { name: "Self-Reliance", score: 84 },
+      { name: "Retention", score: 44 },
+      { name: "Pattern Recognition", score: 49 },
+      { name: "Focus Control", score: 35 },
+      { name: "Physical Conditioning", score: 38 },
+      { name: "Composure", score: 41 },
+      { name: "Strategic Thinking", score: 47 },
+      { name: "Self-Reliance", score: 40 },
     ],
     deviations: {
       Fatigue: 3,
@@ -74,13 +74,13 @@ export const subjects: Subject[] = [
       false,
     ],
     pillars: [
-      { name: "Retention", score: 72 },
-      { name: "Pattern Recognition", score: 77 },
-      { name: "Focus Control", score: 69 },
-      { name: "Physical Conditioning", score: 82 },
-      { name: "Composure", score: 71 },
-      { name: "Strategic Thinking", score: 75 },
-      { name: "Self-Reliance", score: 68 },
+      { name: "Retention", score: 35 },
+      { name: "Pattern Recognition", score: 41 },
+      { name: "Focus Control", score: 31 },
+      { name: "Physical Conditioning", score: 44 },
+      { name: "Composure", score: 34 },
+      { name: "Strategic Thinking", score: 37 },
+      { name: "Self-Reliance", score: 30 },
     ],
     deviations: {
       Fatigue: 4,
@@ -133,13 +133,23 @@ export const protocolItems: ProtocolItem[] = [
 
 export const classGates: ClassGate[] = [
   {
-    className: "Class D",
+    className: "Class D-",
     minimumIndex: 0,
-    condition: "Baseline participation and daily protocol visibility.",
+    condition: "Unstable baseline. Daily protocol visibility required.",
+  },
+  {
+    className: "Class D+",
+    minimumIndex: 36,
+    condition: "Minimum execution is visible, but recovery remains inconsistent.",
+  },
+  {
+    className: "Class C-",
+    minimumIndex: 42,
+    condition: "Early operational control with priority debt still present.",
   },
   {
     className: "Class C",
-    minimumIndex: 58,
+    minimumIndex: 48,
     condition: "Momentum Chain above 50% and no unchecked critical item.",
   },
   {
@@ -187,11 +197,11 @@ export const verificationQueue = [
 ];
 
 export const weeklyTrend = [
-  { day: "Mon", Sobhnath: 76, Aakash: 68 },
-  { day: "Tue", Sobhnath: 79, Aakash: 70 },
-  { day: "Wed", Sobhnath: 75, Aakash: 67 },
-  { day: "Thu", Sobhnath: 82, Aakash: 73 },
-  { day: "Fri", Sobhnath: 84, Aakash: 72 },
-  { day: "Sat", Sobhnath: 80, Aakash: 75 },
-  { day: "Sun", Sobhnath: 86, Aakash: 74 },
+  { day: "Mon", Sobhnath: 38, Aakash: 32 },
+  { day: "Tue", Sobhnath: 40, Aakash: 34 },
+  { day: "Wed", Sobhnath: 37, Aakash: 33 },
+  { day: "Thu", Sobhnath: 43, Aakash: 36 },
+  { day: "Fri", Sobhnath: 42, Aakash: 35 },
+  { day: "Sat", Sobhnath: 41, Aakash: 38 },
+  { day: "Sun", Sobhnath: 42, Aakash: 36 },
 ];

@@ -33,7 +33,7 @@ export function WeeklyTrendChart({ subjects = demoSubjects }: { subjects?: Subje
           >
             <CartesianGrid stroke="rgba(120,113,108,0.18)" />
             <XAxis dataKey="day" stroke="#78716c" fontSize={11} />
-            <YAxis stroke="#78716c" fontSize={11} domain={[55, 95]} />
+            <YAxis stroke="#78716c" fontSize={11} domain={[25, 95]} />
             <Tooltip
               contentStyle={{
                 background: "#120d0a",

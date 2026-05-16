@@ -11,7 +11,7 @@ const items = [
   {
     question: "How is Class calculated?",
     answer:
-      "Class is derived from Elite Index gates: D below 58, C from 58, B from 70, A from 82, and S from 92.",
+      "Class is derived from Elite Index gates. Phase 1 uses sub-classes so movement from D to A feels gradual and earned.",
   },
   {
     question: "What are Variables?",
@@ -27,6 +27,31 @@ const items = [
     question: "What is Momentum Chain?",
     answer:
       "A fourteen-day execution grid. It tracks consistency without inflating the score with decorative rewards.",
+  },
+  {
+    question: "Why is the dashboard action-first?",
+    answer:
+      "The dashboard must identify the next correction before it displays analysis. Metrics explain the system, but the next action changes the day.",
+  },
+  {
+    question: "What is Priority Debt?",
+    answer:
+      "Priority Debt is unpaid work created when a scheduled protocol block is replaced by a lower-priority activity. It must be cleared before side skills count as clean progress.",
+  },
+  {
+    question: "How are side skills judged?",
+    answer:
+      "Side skills are valid when they are planned, time-bounded, and do not replace priority protocol. If they replace study, recovery, or evaluation work, they can be classified as productive procrastination.",
+  },
+  {
+    question: "Why are demo scores low?",
+    answer:
+      "The demo begins near Class D and Class C- so progression has weight. WHITEROOM is meant to show adaptation over time, not start every subject near elite status.",
+  },
+  {
+    question: "How does local scoring work in Phase 1?",
+    answer:
+      "Protocol completion shows immediate local feedback inside the interface. No score is persisted yet; Phase 1 keeps scoring auditable with mock data and React state only.",
   },
 ];
 

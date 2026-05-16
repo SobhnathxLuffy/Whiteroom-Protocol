@@ -42,7 +42,7 @@ function makeResultSubject(
     id: code === "Subject 001" ? "current-subject" : "friend-subject",
     code,
     name,
-    status: result.eliteIndex >= 58 ? "Stable" : "Under Review",
+    status: result.eliteIndex >= 42 ? "Stable" : "Under Review",
     weeklyRole: code === "Subject 001" ? "Primary Subject" : "Invited Subject",
     momentumChain: [
       true,

@@ -7,7 +7,16 @@ export type PillarName =
   | "Strategic Thinking"
   | "Self-Reliance";
 
-export type ClassRank = "Class D" | "Class C" | "Class B" | "Class A" | "Class S";
+export type ClassRank =
+  | "Class D-"
+  | "Class D"
+  | "Class D+"
+  | "Class C-"
+  | "Class C"
+  | "Class C+"
+  | "Class B"
+  | "Class A"
+  | "Class S";
 
 export type DeviationName =
   | "Fatigue"

@@ -9,8 +9,12 @@ export function calculateClassRank(eliteIndex: number): ClassRank {
   if (eliteIndex >= 92) return "Class S";
   if (eliteIndex >= 82) return "Class A";
   if (eliteIndex >= 70) return "Class B";
-  if (eliteIndex >= 58) return "Class C";
-  return "Class D";
+  if (eliteIndex >= 56) return "Class C+";
+  if (eliteIndex >= 48) return "Class C";
+  if (eliteIndex >= 42) return "Class C-";
+  if (eliteIndex >= 36) return "Class D+";
+  if (eliteIndex >= 28) return "Class D";
+  return "Class D-";
 }
 
 export function calculateUnitIndex(subjects: Subject[]) {

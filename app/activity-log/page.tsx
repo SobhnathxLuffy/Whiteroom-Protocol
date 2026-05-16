@@ -34,7 +34,13 @@ function classifyActivity({
   if (intent === "Recovery" && energy === "Better") score += 2;
   if (replaced === "Nothing") score += 2;
   if (energy === "Better") score += 1;
-  if (replaced === "Study Block" || replaced === "Revision") score -= 3;
+  if (
+    replaced === "Study Block" ||
+    replaced === "Revision" ||
+    replaced === "Physics Revision"
+  ) {
+    score -= 3;
+  }
   if (intent === "Avoidance/Escape") score -= 3;
   if (energy === "Guilty" || energy === "Worse") score -= 2;
   if (timeSpent > 90 && !planned) score -= 2;
@@ -82,9 +88,19 @@ export default function ActivityLogPage() {
     [category, energy, intent, planned, replaced, timeSpent],
   );
   const mappedPillar = mapPillar(activityName, category, classification.label);
+  const priorityConflict = replaced !== "Nothing";
+  const replacedPriority = priorityConflict ? replaced : "Nothing";
   const createsDebt =
     classification.label === "Productive Procrastination" &&
-    (replaced === "Study Block" || replaced === "Revision");
+    (replaced === "Study Block" ||
+      replaced === "Revision" ||
+      replaced === "Physics Revision");
+  const debtAmount = createsDebt ? "45 min" : "0 min";
+  const classificationReason = createsDebt
+    ? "The activity was unplanned, replaced a priority study block, and ended with guilt/worse energy."
+    : priorityConflict
+      ? "The activity replaced a scheduled priority and requires review before it can be counted as productive."
+      : "No priority block was replaced, so the activity remains within the side-skill or recovery budget.";
 
   return (
     <AppShell>
@@ -122,7 +138,7 @@ export default function ActivityLogPage() {
             <label className="block">
               <span className="text-[10px] font-semibold uppercase text-stone-500">What did it replace?</span>
               <select value={replaced} onChange={(event) => setReplaced(event.target.value)} className="mt-2 w-full border border-amber-900/45 bg-black p-3 text-stone-100 outline-none">
-                {["Nothing", "Study Block", "Revision", "Workout", "Sleep", "Recovery", "Family Work", "Other"].map((item) => <option key={item}>{item}</option>)}
+                {["Nothing", "Physics Revision", "Study Block", "Revision", "Workout", "Sleep", "Recovery", "Family Work", "Other"].map((item) => <option key={item}>{item}</option>)}
               </select>
             </label>
             <label className="block">
@@ -142,8 +158,28 @@ export default function ActivityLogPage() {
             <p className="text-[10px] font-semibold uppercase text-amber-500">Classification Preview</p>
             <p className="mt-3 text-2xl font-semibold uppercase text-stone-100">{classification.label}</p>
             <p className="mt-2 text-sm text-stone-500">Rule score: {classification.score}</p>
+            <div className="mt-4 grid gap-3 border-t border-stone-800 pt-4">
+              {[
+                ["Priority Conflict", priorityConflict ? "Yes" : "No"],
+                ["Replaced", replacedPriority],
+                [
+                  "Priority Debt Created",
+                  createsDebt ? `${replacedPriority} - ${debtAmount}` : "No",
+                ],
+                ["Debt amount", createsDebt ? debtAmount : "None"],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-3 text-xs uppercase">
+                  <span className="text-stone-500">{label}</span>
+                  <span className="text-right font-semibold text-stone-200">
+                    {value}
+                  </span>
+                </div>
+              ))}
+            </div>
             <p className="mt-4 text-[10px] font-semibold uppercase text-stone-500">Pillar Mapping</p>
             <p className="mt-2 text-sm uppercase text-amber-100">{mappedPillar}</p>
+            <p className="mt-4 text-[10px] font-semibold uppercase text-stone-500">Classification Reason</p>
+            <p className="mt-2 text-sm leading-6 text-stone-400">{classificationReason}</p>
           </Panel>
           <Panel className="p-5">
             <p className="text-[10px] font-semibold uppercase text-amber-500">Side Skill Budget</p>
@@ -156,7 +192,12 @@ export default function ActivityLogPage() {
       {createsDebt ? (
         <Panel className="mt-5 p-5">
           <Pill tone="danger">Priority Debt Created</Pill>
-          <p className="mt-3 text-lg font-semibold text-amber-100">Physics Revision - 45 min unpaid</p>
+          <p className="mt-3 text-lg font-semibold text-amber-100">
+            {replacedPriority} - {debtAmount} unpaid
+          </p>
+          <p className="mt-2 text-sm leading-6 text-stone-500">
+            Reason: {classificationReason}
+          </p>
         </Panel>
       ) : null}
       <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
