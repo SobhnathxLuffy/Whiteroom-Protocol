@@ -10,17 +10,19 @@ export function VariableCard({
   damage,
   correction,
   experiment,
+  severity,
+  status,
 }: {
   name: DeviationName;
   count: number;
+  severity: number;
+  status: "Active" | "Controlled" | "Eliminated";
   note: string;
   trigger: string;
   damage: string;
   correction: string;
   experiment: string;
 }) {
-  const severity = Math.min(count, 10);
-
   return (
     <Panel className="p-4">
       <p className="text-[10px] font-semibold uppercase text-amber-500">
@@ -29,6 +31,9 @@ export function VariableCard({
       <h3 className="mt-2 text-lg font-semibold uppercase text-stone-100">
         {name}
       </h3>
+      <p className="mt-1 text-xs font-semibold uppercase text-amber-100">
+        {status} / {count} incidents
+      </p>
       <p className="mt-2 min-h-12 text-sm leading-6 text-stone-500">{note}</p>
       <div className="mt-4 space-y-3 border-t border-stone-800 pt-4">
         {[

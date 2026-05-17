@@ -5,11 +5,23 @@ import type { ClassGate } from "@/lib/types";
 export function ClassGateCard({
   gate,
   unitIndex,
+  activeDays,
+  hasCollapse,
+  hasWeeklyReport,
 }: {
   gate: ClassGate;
   unitIndex: number;
+  activeDays: number;
+  hasCollapse: boolean;
+  hasWeeklyReport: boolean;
 }) {
   const unlocked = unitIndex >= gate.minimumIndex;
+  const gates = [
+    ["Index range", unlocked],
+    ["5 active days", activeDays >= 5],
+    ["No 3-day collapse", !hasCollapse],
+    ["Weekly report", hasWeeklyReport],
+  ] as const;
   const Icon = unlocked ? UnlockKeyhole : LockKeyhole;
 
   return (
@@ -26,6 +38,13 @@ export function ClassGateCard({
           <p className="mt-2 text-sm leading-6 text-stone-500">
             {gate.condition}
           </p>
+          <div className="mt-3 space-y-1">
+            {gates.map(([label, passed]) => (
+              <p key={label} className={passed ? "text-xs uppercase text-amber-200" : "text-xs uppercase text-stone-600"}>
+                {passed ? "Passed" : "Missing"}: {label}
+              </p>
+            ))}
+          </div>
         </div>
       </div>
     </Panel>

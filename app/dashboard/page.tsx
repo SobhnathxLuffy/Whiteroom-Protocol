@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -26,41 +25,6 @@ import {
   calculateUnitIndex,
 } from "@/lib/scoring";
 
-const protocolChecklist = [
-  {
-    title: "Focused Study Block",
-    status: "pending",
-    pillar: "Focus Control",
-    icon: Clock3,
-  },
-  {
-    title: "Physical Activation",
-    status: "completed",
-    pillar: "Physical Conditioning",
-    icon: CheckCircle2,
-  },
-  {
-    title: "Revision Minimum",
-    status: "failed",
-    pillar: "Retention",
-    icon: XCircle,
-  },
-  {
-    title: "Night Evaluation",
-    status: "reduced",
-    pillar: "Strategic Thinking",
-    icon: MinusCircle,
-  },
-];
-
-const personalBests = [
-  ["Longest focus block", "92 min"],
-  ["Best revision streak", "5 days"],
-  ["Lowest distraction week", "2 incidents"],
-  ["Fastest recovery", "1 day"],
-  ["Most questions solved", "48"],
-];
-
 const statusTone: Record<string, "amber" | "muted" | "danger"> = {
   completed: "amber",
   pending: "muted",
@@ -71,6 +35,13 @@ const statusTone: Record<string, "amber" | "muted" | "danger"> = {
 export default function DashboardPage() {
   const {
     activeSubjects,
+    activeSubjectId,
+    setActiveSubjectId,
+    protocolItems,
+    priorityDebts,
+    clearPriorityDebt,
+    deviationLogs,
+    scoreEvents,
     demoMode,
     hasCurrentEvaluation,
     hasFriend,
@@ -78,8 +49,7 @@ export default function DashboardPage() {
     unitName,
   } = usePrototypeState();
   const subjects = activeSubjects;
-  const [activeSubjectId, setActiveSubjectId] = useState(subjects[0]?.id ?? "");
-  const [priorityDebtOpen, setPriorityDebtOpen] = useState(true);
+  const activeDebt = priorityDebts.find((debt) => debt.status === "active");
 
   if (!demoMode && !hasCurrentEvaluation) {
     return (
@@ -161,23 +131,31 @@ export default function DashboardPage() {
     subjects.find((subject) => subject.id === activeSubjectId) ?? subjects[0];
   const unitIndex = calculateUnitIndex(subjects);
   const activeIndex = calculateEliteIndex(normalizedActiveSubject.pillars);
-  const nextAction = priorityDebtOpen
+  const nextPendingProtocol = protocolItems.find((item) => (item.status ?? "pending") === "pending");
+  const nextAction = activeDebt
     ? {
         name: "Clear Priority Debt",
-        duration: "Physics Revision - 45 min",
-        reason: "Replaced by chess yesterday.",
+        duration: `${activeDebt.title} - ${activeDebt.amount}`,
+        reason: activeDebt.reason,
         pillar: "Retention + Focus Control",
         difficulty: "High friction",
         directive: "Complete this before side skills.",
       }
     : {
-        name: "Focused Study Block",
-        duration: "90 min",
+        name: nextPendingProtocol?.title ?? "No pending protocol item",
+        duration: nextPendingProtocol?.estimate ?? "Clear",
         reason: "No unpaid priority debt detected.",
-        pillar: "Focus Control",
-        difficulty: "Standard",
+        pillar: nextPendingProtocol?.pillar ?? "All protocol items closed",
+        difficulty: nextPendingProtocol?.priority ?? "None",
         directive: "Phone outside room. Start with first problem only.",
       };
+  const personalBests = [
+    ["Longest focus block", `${Math.max(0, ...protocolItems.map((item) => item.completion?.minutes ?? 0))} min`],
+    ["Completed today", String(protocolItems.filter((item) => item.status === "completed").length)],
+    ["Lowest deviation week", `${Math.max(0, deviationLogs.length)} incidents`],
+    ["Score events", String(scoreEvents.filter((event) => event.type === "task_completed").length)],
+    ["Reports generated", String(scoreEvents.filter((event) => event.type === "weekly_report_generated").length)],
+  ];
 
   return (
     <AppShell>
@@ -216,13 +194,13 @@ export default function DashboardPage() {
               {nextAction.duration}
             </p>
           </div>
-          <button
-            type="button"
+          <Link
+            href="/protocol"
             className="inline-flex items-center justify-center gap-2 border border-amber-500/60 bg-amber-500/15 px-4 py-3 text-xs font-semibold uppercase text-amber-100 transition hover:bg-amber-500/25"
           >
             <Play size={16} />
             Begin Protocol
-          </button>
+          </Link>
         </div>
         <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {[
@@ -251,8 +229,9 @@ export default function DashboardPage() {
             Today&apos;s Protocol
           </p>
           <div className="mt-4 grid gap-3">
-            {protocolChecklist.map((item) => {
-              const Icon = item.icon;
+            {protocolItems.map((item) => {
+              const itemStatus = item.status ?? "pending";
+              const Icon = itemStatus === "completed" ? CheckCircle2 : itemStatus === "failed" ? XCircle : itemStatus === "reduced" ? MinusCircle : Clock3;
               return (
                 <div
                   key={item.title}
@@ -271,7 +250,7 @@ export default function DashboardPage() {
                       </p>
                     </div>
                   </div>
-                  <Pill tone={statusTone[item.status]}>{item.status}</Pill>
+                  <Pill tone={statusTone[itemStatus] ?? "muted"}>{itemStatus}</Pill>
                 </div>
               );
             })}
@@ -289,19 +268,19 @@ export default function DashboardPage() {
               <span className="font-semibold uppercase text-stone-500">
                 Primary variable detected:
               </span>{" "}
-              Distraction.
+              {deviationLogs[0]?.deviation ?? "No active deviation"}.
             </p>
             <p className="text-stone-300">
               <span className="font-semibold uppercase text-stone-500">
                 Correction:
               </span>{" "}
-              Phone outside room during recovery breaks.
+              {deviationLogs[0]?.reason || "Complete pending protocol before optional work."}
             </p>
             <p className="text-stone-300">
               <span className="font-semibold uppercase text-stone-500">
                 Experiment:
               </span>{" "}
-              No-phone lunch for 3 days.
+              Review the next protocol result and log the actual cause.
             </p>
           </div>
         </Panel>
@@ -324,20 +303,20 @@ export default function DashboardPage() {
             </p>
           </div>
           <p className="mt-4 text-lg font-semibold uppercase text-stone-100">
-            {priorityDebtOpen
-              ? "Physics Revision - 45 min unpaid"
+            {activeDebt
+              ? `${activeDebt.title} - ${activeDebt.amount} unpaid`
               : "No unpaid priority debt"}
           </p>
           <p className="mt-2 text-sm leading-6 text-stone-500">
-            {priorityDebtOpen
-              ? "Reason: moved twice / replaced by chess"
+            {activeDebt
+              ? `Reason: ${activeDebt.reason}`
               : "Priority sequence is clear for the next block."}
           </p>
           <button
             type="button"
-            onClick={() => setPriorityDebtOpen(false)}
+            onClick={() => clearPriorityDebt(activeDebt?.id)}
             className="mt-5 inline-flex items-center gap-2 border border-amber-500/60 bg-amber-500/15 px-4 py-3 text-xs font-semibold uppercase text-amber-100 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={!priorityDebtOpen}
+            disabled={!activeDebt}
           >
             <ClipboardCheck size={16} />
             Clear Debt

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { MetricCard } from "@/components/common/MetricCard";
 import { Panel } from "@/components/common/Panel";
 import { Pill } from "@/components/common/Pill";
@@ -10,9 +11,10 @@ import { usePrototypeState } from "@/components/state/PrototypeState";
 import { calculateEliteIndex, calculateUnitIndex } from "@/lib/scoring";
 
 export default function UnitPage() {
-  const { activeSubjects, demoMode, hasFriend, hasUnit, inviteCode, unitName } =
+  const { activeSubjects, demoMode, hasFriend, hasUnit, inviteCode, unitName, unitMissions, verificationQueue, submitMissionProof } =
     usePrototypeState();
   const subjects = activeSubjects;
+  const [proofText, setProofText] = useState<Record<string, string>>({});
 
   if (!demoMode && !hasUnit) {
     return (
@@ -83,6 +85,10 @@ export default function UnitPage() {
   }
 
   const unitIndex = calculateUnitIndex(subjects);
+  const mission = unitMissions[0];
+  const totalMissionTarget = mission?.objectives.reduce((sum, item) => sum + item.target, 0) ?? 0;
+  const totalMissionProgress = mission?.objectives.reduce((sum, item) => sum + item.progress, 0) ?? 0;
+  const compliance = totalMissionTarget ? Math.round((totalMissionProgress / totalMissionTarget) * 100) : 0;
 
   return (
     <AppShell>
@@ -90,30 +96,28 @@ export default function UnitPage() {
       <div className="grid gap-4 md:grid-cols-3">
         <MetricCard label="Unit Index" value={unitIndex} detail="two-subject average" />
         <MetricCard label="Weekly Pact" value="Active" detail="roles assigned" />
-        <MetricCard label="Verification" value="3" detail="open queue items" />
+        <MetricCard label="Verification" value={verificationQueue.filter((item) => item.status === "pending").length} detail="open queue items" />
       </div>
       <Panel className="mt-5 p-5">
         <p className="text-[10px] font-semibold uppercase text-amber-500">
           Weekly Unit Mission
         </p>
         <h2 className="mt-2 text-2xl font-semibold uppercase text-stone-100">
-          Mission: Focus Stabilization
+          Mission: {mission?.title ?? "Not generated"}
         </h2>
+        <p className="mt-2 text-sm uppercase text-amber-100">Unit compliance {compliance}%</p>
         <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {[
-            ["Sobhnath objective", "Complete 4 no-phone focus blocks."],
-            ["Aakash objective", "Submit proof for 4 protocol items."],
-            ["Shared objective", "No unlogged zero-days."],
-            [
-              "Reward condition",
-              "Reward Vault unlocks if Unit Compliance >= 75%.",
-            ],
-          ].map(([label, value]) => (
-            <div key={label} className="border border-stone-800 bg-black/30 p-4">
+          {mission?.objectives.map((objective) => (
+            <div key={objective.id} className="border border-stone-800 bg-black/30 p-4">
               <p className="text-[10px] font-semibold uppercase text-stone-500">
-                {label}
+                {subjects.find((subject) => subject.id === objective.subjectId)?.name ?? "Subject"} objective
               </p>
-              <p className="mt-2 text-sm leading-6 text-stone-300">{value}</p>
+              <p className="mt-2 text-sm leading-6 text-stone-300">{objective.title}</p>
+              <p className="mt-2 text-xs uppercase text-amber-100">{objective.progress} / {objective.target}</p>
+              <textarea value={proofText[objective.id] ?? ""} onChange={(event) => setProofText((current) => ({ ...current, [objective.id]: event.target.value }))} className="mt-3 min-h-20 w-full border border-amber-900/45 bg-black p-2 text-sm text-stone-100 outline-none" placeholder="Proof text" />
+              <button type="button" onClick={() => submitMissionProof(objective.id, proofText[objective.id] || objective.title)} className="mt-3 border border-amber-500/50 px-3 py-2 text-[10px] font-semibold uppercase text-amber-100">
+                Submit Proof
+              </button>
             </div>
           ))}
         </div>

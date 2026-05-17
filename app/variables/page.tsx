@@ -8,6 +8,7 @@ import { VariableCard } from "@/components/variables/VariableCard";
 import { VerificationQueue } from "@/components/variables/VerificationQueue";
 import { usePrototypeState } from "@/components/state/PrototypeState";
 import type { DeviationName } from "@/lib/types";
+import type { DerivedVariable } from "@/lib/types";
 
 const notes: Record<DeviationName, string> = {
   Fatigue: "Energy collapse or insufficient recovery before execution.",
@@ -16,6 +17,7 @@ const notes: Record<DeviationName, string> = {
   "Low Recall": "Retention check did not survive closed-book review.",
   Avoidance: "Delayed start or substitution with lower-value activity.",
   Overconfidence: "Skipped verification due to assumed mastery.",
+  Other: "Deviation was logged outside the standard categories.",
 };
 
 const variableProtocols: Record<
@@ -63,18 +65,34 @@ const variableProtocols: Record<
     correction: "force evidence before class movement",
     experiment: "submit proof for every completed protocol item",
   },
+  Other: {
+    trigger: "unclassified execution break",
+    damage: "requires manual review",
+    correction: "label the cause before the next report",
+    experiment: "add a clearer category after three repeated incidents",
+  },
 };
 
 export default function VariablesPage() {
   const { activeSubjects } = usePrototypeState();
+  const { deviationLogs } = usePrototypeState();
   const subjects = activeSubjects;
-  const totals = subjects.length ? Object.keys(subjects[0].deviations).map((name) => ({
-    name: name as DeviationName,
-    count: subjects.reduce(
-      (sum, subject) => sum + subject.deviations[name as DeviationName],
-      0,
-    ),
-  })) : [];
+  const names = subjects[0] ? Object.keys(subjects[0].deviations) as DeviationName[] : [];
+  const referenceTime = Math.max(
+    new Date("2026-05-17T00:00:00.000Z").getTime(),
+    ...deviationLogs.map((log) => new Date(log.createdAt).getTime()),
+  );
+  const totals = names.map((name) => {
+    const logs = deviationLogs.filter((log) => log.deviation === name);
+    const subjectCount = subjects.reduce((sum, subject) => sum + (subject.deviations[name] ?? 0), 0);
+    const incidentCount = logs.length || subjectCount;
+    const lastIncident = logs[0]?.createdAt ? new Date(logs[0].createdAt).getTime() : referenceTime;
+    const daysSince = Math.floor((referenceTime - lastIncident) / 86400000);
+    const sevenDayCount = logs.filter((log) => referenceTime - new Date(log.createdAt).getTime() <= 7 * 86400000).length;
+    const severity = Math.max(0, Math.min(10, incidentCount + (sevenDayCount >= 3 ? 2 : 0) - (daysSince >= 3 ? 1 : 0)));
+    const status: DerivedVariable["status"] = incidentCount === 0 ? "Eliminated" : daysSince >= 7 ? "Controlled" : "Active";
+    return { name, count: incidentCount, severity, status };
+  });
 
   return (
     <AppShell>
@@ -94,6 +112,8 @@ export default function VariablesPage() {
             key={variable.name}
             name={variable.name}
             count={variable.count}
+            severity={variable.severity}
+            status={variable.status}
             note={notes[variable.name]}
             trigger={variableProtocols[variable.name].trigger}
             damage={variableProtocols[variable.name].damage}

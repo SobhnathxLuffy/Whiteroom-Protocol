@@ -7,11 +7,14 @@ import {
   getDominantDeviation,
 } from "@/lib/scoring";
 import type { Subject } from "@/lib/types";
+import type { WeeklyReport as WeeklyReportType } from "@/lib/types";
 
-export function WeeklyReport({ subjects }: { subjects: Subject[] }) {
+export function WeeklyReport({ subjects, report }: { subjects: Subject[]; report?: WeeklyReportType }) {
   const unitIndex = calculateUnitIndex(subjects);
   const adaptedSubject = subjects[1]?.name ?? subjects[0]?.name ?? "Subject";
-  const reportSections = [
+  const reportSections = report
+    ? Object.entries(report.sections)
+    : [
     ["Biggest Improvement", "Aakash increased protocol completion from 3 to 5 verified items."],
     ["Biggest Decline", "Sobhnath lost revision continuity after two replaced study blocks."],
     ["Main Unit Deviation", "Distraction remained the dominant variable during recovery windows."],
@@ -30,7 +33,7 @@ export function WeeklyReport({ subjects }: { subjects: Subject[] }) {
       "Bad days are not failure if minimum protocol and deviation log are completed.",
     ],
     ["Unit Pact Status", "Active. Evidence discipline remains the limiting condition."],
-  ];
+      ];
 
   return (
     <div className="grid gap-5">

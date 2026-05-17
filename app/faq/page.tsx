@@ -49,9 +49,44 @@ const items = [
       "The demo begins near Class D and Class C- so progression has weight. WHITEROOM is meant to show adaptation over time, not start every subject near elite status.",
   },
   {
-    question: "How does local scoring work in Phase 1?",
+    question: "How does protocol work?",
     answer:
-      "Protocol completion shows immediate local feedback inside the interface. No score is persisted yet; Phase 1 keeps scoring auditable with mock data and React state only.",
+      "Each protocol item must be completed or failed with context. Completion asks for minutes, proof type, and reflection. Failure asks for the deviation, reason, and whether priority work was replaced.",
+  },
+  {
+    question: "How are points gained?",
+    answer:
+      "Completion awards rule-based pillar points by difficulty: Easy gives +1 primary, Standard +2 primary and +1 secondary, Critical +3 primary and +1 secondary, Evaluation +5 primary and +2 secondary. Daily caps are +6 per pillar and +15 total.",
+  },
+  {
+    question: "How do Variables increase or decrease?",
+    answer:
+      "Variables are derived from deviation logs. Each failure log adds an incident. Three matching incidents within seven days raise severity. No incidents for three days reduces severity; no incidents for seven days marks the variable Controlled.",
+  },
+  {
+    question: "How does Class progression work?",
+    answer:
+      "Class is calculated from Elite Index ranges from D- through A. Rank-up also displays gates for five active days, no three-day collapse, and a generated weekly report.",
+  },
+  {
+    question: "How does the Reward Vault work?",
+    answer:
+      "Rewards have explicit local conditions such as ten of fourteen momentum cells, Class C or above with no debt, or completion of critical protocol items. Claiming a reward writes a reward event.",
+  },
+  {
+    question: "What does Demo Mode mean?",
+    answer:
+      "Demo Mode loads mock subjects and is on by default for development when onboarding is not complete. The toggle is stored locally and remains after refresh.",
+  },
+  {
+    question: "What does localStorage mean?",
+    answer:
+      "The prototype stores state in this browser only. Protocol results, logs, rewards, queue items, and reports persist on refresh, but they are not synced to a server.",
+  },
+  {
+    question: "Why are reports rule-based for now?",
+    answer:
+      "Reports are generated from the local event ledger with deterministic rules. There is no AI, backend, API route, auth, or database in this prototype.",
   },
 ];
 

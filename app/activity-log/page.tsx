@@ -5,6 +5,7 @@ import { Panel } from "@/components/common/Panel";
 import { Pill } from "@/components/common/Pill";
 import { SectionTitle } from "@/components/common/SectionTitle";
 import { AppShell } from "@/components/layout/AppShell";
+import { usePrototypeState } from "@/components/state/PrototypeState";
 
 const examples = [
   ["Chess tactics", "30 min", "planned", "Productive Skill Work", "Pattern Recognition"],
@@ -66,6 +67,7 @@ function mapPillar(activityName: string, category: string, classification: strin
 }
 
 export default function ActivityLogPage() {
+  const { activityLogs, submitActivityLog } = usePrototypeState();
   const [activityName, setActivityName] = useState("Chess tactics");
   const [category, setCategory] = useState("Skill Development");
   const [intent, setIntent] = useState("Deliberate Practice");
@@ -74,6 +76,7 @@ export default function ActivityLogPage() {
   const [replaced, setReplaced] = useState("Nothing");
   const [energy, setEnergy] = useState("Better");
   const [reflection, setReflection] = useState("");
+  const [lastResult, setLastResult] = useState<string | null>(null);
 
   const classification = useMemo(
     () =>
@@ -107,6 +110,22 @@ export default function ActivityLogPage() {
       <SectionTitle eyebrow="Activity Log" title="Context Classification" />
       <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
         <Panel className="p-5">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const entry = submitActivityLog({
+                activityName,
+                category,
+                intent,
+                timeSpent,
+                planned,
+                replaced,
+                energy,
+                reflection,
+              });
+              setLastResult(`${entry.classification} / Priority conflict: ${entry.priorityConflict ? "Yes" : "No"}`);
+            }}
+          >
           <div className="grid gap-4 md:grid-cols-2">
             <label className="block">
               <span className="text-[10px] font-semibold uppercase text-stone-500">Activity name</span>
@@ -152,6 +171,11 @@ export default function ActivityLogPage() {
               <textarea value={reflection} onChange={(event) => setReflection(event.target.value)} className="mt-2 min-h-28 w-full border border-amber-900/45 bg-black p-3 text-stone-100 outline-none" />
             </label>
           </div>
+          <button type="submit" className="mt-5 border border-amber-500/60 bg-amber-500/15 px-4 py-3 text-xs font-semibold uppercase text-amber-100">
+            Submit Activity Log
+          </button>
+          {lastResult ? <p className="mt-3 text-xs font-semibold uppercase text-amber-100">{lastResult}</p> : null}
+          </form>
         </Panel>
         <div className="grid gap-5">
           <Panel className="p-5">
@@ -186,6 +210,7 @@ export default function ActivityLogPage() {
             <p className="mt-3 text-sm uppercase text-stone-300">Today: 30 / 45 min used</p>
             <p className="mt-2 text-sm uppercase text-stone-300">Week: 2h / 4h used</p>
             <p className="mt-4 text-sm leading-6 text-stone-500">Side skills are allowed after priority protocol is complete.</p>
+            <p className="mt-3 text-xs uppercase text-stone-500">Logged entries: {activityLogs.length}</p>
           </Panel>
         </div>
       </div>
@@ -200,13 +225,28 @@ export default function ActivityLogPage() {
           </p>
         </Panel>
       ) : null}
-      <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <p className="mt-5 text-[10px] font-semibold uppercase text-amber-500">Example Classifications</p>
+      <div className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {examples.map(([name, time, plan, result, mapping]) => (
           <Panel key={name} className="p-4">
             <p className="text-lg font-semibold uppercase text-stone-100">{name}</p>
             <p className="mt-2 text-xs uppercase text-stone-500">{time} / {plan}</p>
             <p className="mt-3 text-sm font-semibold uppercase text-amber-100">{result}</p>
             <p className="mt-2 text-xs uppercase text-stone-500">{mapping}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setActivityName(name);
+                setTimeSpent(Number.parseInt(time, 10));
+                setPlanned(plan === "planned");
+                setReplaced(plan.includes("replaced") ? "Study Block" : "Nothing");
+                setCategory(result === "Productive Procrastination" ? "Entertainment" : "Skill Development");
+                setIntent(result === "Productive Procrastination" ? "Avoidance/Escape" : "Deliberate Practice");
+              }}
+              className="mt-4 border border-amber-900/45 px-3 py-2 text-[10px] font-semibold uppercase text-stone-300"
+            >
+              Use Template
+            </button>
           </Panel>
         ))}
       </div>

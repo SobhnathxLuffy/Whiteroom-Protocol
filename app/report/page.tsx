@@ -7,7 +7,7 @@ import { WeeklyReport } from "@/components/report/WeeklyReport";
 import { usePrototypeState } from "@/components/state/PrototypeState";
 
 export default function ReportPage() {
-  const { activeSubjects, demoMode, hasFriend } = usePrototypeState();
+  const { activeSubjects, demoMode, hasFriend, generateWeeklyReport, weeklyReports } = usePrototypeState();
 
   return (
     <AppShell>
@@ -20,7 +20,12 @@ export default function ReportPage() {
           </p>
         </Panel>
       ) : (
-        <WeeklyReport subjects={activeSubjects} />
+        <>
+          <button type="button" onClick={() => generateWeeklyReport()} className="mb-5 border border-amber-500/60 bg-amber-500/15 px-4 py-3 text-xs font-semibold uppercase text-amber-100">
+            Generate Weekly Report
+          </button>
+          <WeeklyReport subjects={activeSubjects} report={weeklyReports[0]} />
+        </>
       )}
     </AppShell>
   );

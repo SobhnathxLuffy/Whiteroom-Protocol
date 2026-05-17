@@ -1,11 +1,15 @@
+"use client";
+
 import { Panel } from "@/components/common/Panel";
 import { SectionTitle } from "@/components/common/SectionTitle";
 import { AppShell } from "@/components/layout/AppShell";
 import { ProtocolItemCard } from "@/components/protocol/ProtocolItemCard";
 import { RecoveryModeCard } from "@/components/protocol/RecoveryModeCard";
-import { protocolItems } from "@/lib/mockData";
+import { usePrototypeState } from "@/components/state/PrototypeState";
 
 export default function ProtocolPage() {
+  const { protocolItems } = usePrototypeState();
+
   return (
     <AppShell>
       <SectionTitle eyebrow="Daily Protocol" title="Protocol Items" />
